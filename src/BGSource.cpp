@@ -45,7 +45,7 @@ void BGSource::tick() {
         if (lastReading.epoch > currentTime - 60 && lastReading.epoch < currentTime) {
 #ifdef DEBUG_BG_SOURCE
             DEBUG_PRINTF(
-                "BGSource::tick: Adjusting lastCallAttemptEpoch to %llu from %llu (delte %llu)",
+                "BGSource::tick: Adjusting lastCallAttemptEpoch to %llu from %llu (delta %llu)",
                 lastReading.epoch + 5, currentTime, currentTime - (lastReading.epoch + 5))
 #endif
             // 5 seconds to save the value
