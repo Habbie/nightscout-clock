@@ -54,5 +54,7 @@
     "custom_hostname": "",
     "custom_nodatatimer_enable": false,
     "custom_nodatatimer": 20,
-    "auto_balanced_max_brightness": 120
+    "auto_balanced_max_brightness": 120,
+    "web_auth_enable": false,
+    "web_auth_password": ""
 }
