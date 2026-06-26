@@ -465,16 +465,17 @@ std::list<GlucoseReading> BGSourceLibreLinkUp::getReadings(unsigned long long la
     DeserializationError error = deserializeJson(doc, response, filterOption);
     // DeserializationError error = deserializeJson(doc, response);
     if (error) {
-        if (error == DeserializationError::EmptyInput) {
-            DEBUG_PRINTLN("Empty response from LibreLinkUp, no data to process");
+        DEBUG_PRINTF("deser error %d, retryCount=%d, max retry=%d\n", error, retryCount, MAX_RETRY_COUNT);
+        if (error == DeserializationError::EmptyInput || error == DeserializationError::IncompleteInput) {
+            DEBUG_PRINTLN("Empty or incomplete response from LibreLinkUp, no data to process");
             retryCount += 1;
             if (retryCount <= MAX_RETRY_COUNT) {
                 return std::list<GlucoseReading>{readingFromConnection};
             }
         }
         DEBUG_PRINTF(
-            "Error deserializing LibreLinkUp glucose response: %s\nFailed on string: %s\n",
-            error.c_str(), response.c_str());
+            "Error deserializing LibreLinkUp glucose response (retryc=%d): %s\nFailed on string: %s\n",
+            retryCount, error.c_str(), response.c_str());
         status = "get_glucose_failed";
         DisplayManager.showFatalError(String("Invalid LibreLinkUp glucose response: ") + error.c_str());
     }
