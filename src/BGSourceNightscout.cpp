@@ -145,10 +145,10 @@ std::list<GlucoseReading> BGSourceNightscout::retrieveReadings(
                 reading.sgv = v["sgv"].as<int>();
                 reading.epoch = v["date"].as<unsigned long long>() / 1000;
                 // sensor.epoch = v["mills"].as<unsigned long>();
-                if (v["trend"].is<int>()) {
-                    reading.trend = (BG_TREND)(v["trend"].as<int>());
-                } else if (v["direction"].is<String>()) {
+                if (v["direction"].is<String>()) {
                     reading.trend = parseDirection(v["direction"].as<String>());
+                } else if (v["trend"].is<int>()) {
+                    reading.trend = (BG_TREND)(v["trend"].as<int>());
                 } else {
                     reading.trend = BG_TREND::NONE;
                 }
