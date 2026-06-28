@@ -4,6 +4,8 @@
 #include <Hash.h>
 #include <StreamUtils.h>
 
+#include <utility>
+
 #include "SettingsManager.h"
 #include "globals.h"
 
@@ -101,7 +103,7 @@ std::list<GlucoseReading> BGSourceNightscout::retrieveReadings(
     unsigned long long readingToEpoch, int numberOfvalues) {
     std::list<GlucoseReading> lastReadings;
 
-    LCBUrl url = prepareUrl(baseUrl, readingSinceEpoch, readingToEpoch, numberOfvalues, simplifiedApi);
+    auto [url, ioburl] = prepareUrl(baseUrl, readingSinceEpoch, readingToEpoch, numberOfvalues, simplifiedApi);
     bool ssl = url.getScheme() == "https";
 
 #ifdef DEBUG_BG_SOURCE
@@ -138,9 +140,13 @@ std::list<GlucoseReading> BGSourceNightscout::retrieveReadings(
             return lastReadings;
         }
 
+        DEBUG_PRINTLN("xxx1");
+
         if (doc.is<JsonArray>()) {
+        DEBUG_PRINTLN("xxx2");
             JsonArray jsonArray = doc.as<JsonArray>();
             for (JsonVariant v : jsonArray) {
+        DEBUG_PRINTLN("xxx3");
                 GlucoseReading reading;
                 reading.sgv = v["sgv"].as<int>();
                 reading.epoch = v["date"].as<unsigned long long>() / 1000;
@@ -194,10 +200,44 @@ std::list<GlucoseReading> BGSourceNightscout::retrieveReadings(
     }
 
     client->end();
+
+    responseCode = initiateCall(ioburl, ssl, apiKey);
+    responseContent = client->getString();
+#ifdef DEBUG_BG_SOURCE
+    DEBUG_PRINTLN("IOB URL: " + ioburl.getUrl());
+    DEBUG_PRINTLN("IOB Response: " + responseContent);
+    DEBUG_PRINTF("IOB response code: %d\n", responseCode);
+#endif
+
+    if (responseCode == HTTP_CODE_OK) {
+        JsonDocument doc;
+
+        DeserializationError error =
+            deserializeJson(doc, responseContent);
+
+        if (error) {
+            DEBUG_PRINTF(
+                "Error deserializing NS IOB response: %s\nFailed on string: %s\n", error.c_str(),
+                responseContent.c_str());
+            if (!firstConnectionSuccess) {
+                status = "deserialization_error";
+                DisplayManager.showFatalError(String("Invalid Nightscout response: ") + error.c_str());
+            }
+
+            return lastReadings;
+        }
+
+        if (doc.is<JsonVariant>()) {
+            insulinOnBoard = doc["state"]["iob"].as<float>();
+            DEBUG_PRINTF("IOB value: %f", insulinOnBoard);
+        }
+    }
+    client->end();
+
     return lastReadings;
 }
 
-LCBUrl BGSourceNightscout::prepareUrl(
+std::pair<LCBUrl, LCBUrl> BGSourceNightscout::prepareUrl(
     String baseUrl, unsigned long long readingSinceEpoch, unsigned long long readingToEpoch,
     int numberOfvalues, bool simplifiedApi) {
     unsigned long long currentEpoch = ServerManager.getUtcEpoch();
@@ -217,8 +257,8 @@ LCBUrl BGSourceNightscout::prepareUrl(
             "/ and configure the device");
     }
 
-    LCBUrl url;
-    String urlString;
+    LCBUrl url, iobUrl;
+    String urlString, iobUrlString;
 
     if (simplifiedApi) {
         // simplified API does not use from/to, just count of last readings.
@@ -236,6 +276,10 @@ LCBUrl BGSourceNightscout::prepareUrl(
             "&count=" + numberOfvalues);
     }
 
+    iobUrlString = String(
+        baseUrl + "api/v2/summary"
+        );
+
 #ifdef DEBUG_BG_SOURCE
     DEBUG_PRINTLN("URL: " + urlString)
 #endif
@@ -245,7 +289,14 @@ LCBUrl BGSourceNightscout::prepareUrl(
         status = "invalid_url";
         DisplayManager.showFatalError("Invalid Nightscout URL: " + urlString);
     }
-    return url;
+    
+    auto iobUrlIsOk = iobUrl.setUrl(iobUrlString);
+    if (!iobUrlIsOk) {
+        status = "invalid_iob_url";
+        DisplayManager.showFatalError("Invalid Nightscout IOB URL: " + urlString);
+    }
+
+    return {url, iobUrl};
 }
 
 int BGSourceNightscout::initiateCall(LCBUrl url, bool ssl, String apiKey) {

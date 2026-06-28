@@ -7,7 +7,7 @@
 #include "globals.h"
 
 void BGDisplayFaceGraphAndBG::showReadings(
-    const std::list<GlucoseReading>& readings, bool dataIsOld) const {
+    const std::list<GlucoseReading>& readings, float insulinOnBoard, bool dataIsOld) const {
     GlucoseReading reading = readings.back();
     String printableReading = getPrintableReading(reading.sgv);
     uint8_t textWidth = DisplayManager.getTextWidth(printableReading.c_str(), 2);

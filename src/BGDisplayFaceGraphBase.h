@@ -7,7 +7,7 @@
 class BGDisplayFaceGraphBase : virtual public BGDisplayFace {
 public:
     virtual void showReadings(
-        const std::list<GlucoseReading>& readings, bool dataIsOld = false) const = 0;
+        const std::list<GlucoseReading>& readings, float insulinOnBoard = -1, bool dataIsOld = false) const = 0;
 
 protected:
     void showGraph(

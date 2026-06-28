@@ -4,7 +4,7 @@
 #include "ServerManager.h"
 #include "globals.h"
 
-void BGDisplayFaceClock::showReadings(const std::list<GlucoseReading>& readings, bool dataIsOld) const {
+void BGDisplayFaceClock::showReadings(const std::list<GlucoseReading>& readings, float insulinOnBoard, bool dataIsOld) const {
     showClock();
 
     showReading(readings.back(), 31, 6, TEXT_ALIGNMENT::RIGHT, FONT_TYPE::MEDIUM, dataIsOld);

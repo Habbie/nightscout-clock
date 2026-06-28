@@ -70,6 +70,7 @@ struct GlucoseIntervals {
 class BGDisplayManager_ {
 private:
     std::list<GlucoseReading> displayedReadings;
+    float displayedIoB;
     std::vector<BGDisplayFace*> faces;
     BGDisplayFace* currentFace;
     int currentFaceIndex;
@@ -81,7 +82,7 @@ public:
     void setup();
     void tick();
     void maybeRrefreshScreen(bool force = false);
-    void showData(std::list<GlucoseReading> glucoseReadings);
+    void showData(std::list<GlucoseReading> glucoseReadings, float insulinOnBoard=-1);
     GlucoseReading* getLastDisplayedGlucoseReading();
     GlucoseIntervals getGlucoseIntervals();
 

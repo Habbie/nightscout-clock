@@ -14,7 +14,7 @@ private:
         String baseUrl, String apiKey, bool simplifiedApi, unsigned long long lastReadingEpoch,
         unsigned long long readingToEpoch, int numberOfvalues);
     std::list<GlucoseReading> updateReadings(std::list<GlucoseReading> existingReadings) override;
-    LCBUrl prepareUrl(
+    std::pair<LCBUrl, LCBUrl> prepareUrl(
         String baseUrl, unsigned long long readingSinceEpoch, unsigned long long readingToEpoch,
         int numberOfvalues, bool simplifiedApi);
     int initiateCall(LCBUrl url, bool ssl, String apiKey);

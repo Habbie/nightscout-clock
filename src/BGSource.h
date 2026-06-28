@@ -38,6 +38,7 @@ public:
     virtual bool hasNewData(unsigned long long epochToCompare);
     virtual std::list<GlucoseReading> getGlucoseData() const;
     virtual String getStatus() const { return status; }
+    virtual float getInsulinOnBoard() const { DEBUG_PRINTF("get returning iob=%f\n", insulinOnBoard); return insulinOnBoard; }
 
 protected:
     HTTPClient* client;
@@ -45,6 +46,7 @@ protected:
     unsigned long long lastCallAttemptEpoch = 0;
     bool firstConnectionSuccess = false;
     std::list<GlucoseReading> glucoseReadings;
+    float insulinOnBoard{-1};
     std::list<GlucoseReading> deleteOldReadings(
         std::list<GlucoseReading> readings, unsigned long long epochToCompare);
     virtual std::list<GlucoseReading> updateReadings(std::list<GlucoseReading> existingReadings) = 0;

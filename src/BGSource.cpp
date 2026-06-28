@@ -103,6 +103,7 @@ std::list<GlucoseReading> BGSource::getGlucoseData() const { return glucoseReadi
 BG_TREND BGSource::parseDirection(String directionInput) {
     auto direction = directionInput;
     direction.toLowerCase();
+    DEBUG_PRINTF("direction=[%s]", direction.c_str());
     BG_TREND trend = BG_TREND::NONE;
     if (direction == "doubleup") {
         trend = BG_TREND::DOUBLE_UP;

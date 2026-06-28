@@ -4,7 +4,7 @@
 #include "globals.h"
 
 void BGDisplayFaceValueAndDiff::showReadings(
-    const std::list<GlucoseReading>& readings, bool dataIsOld) const {
+    const std::list<GlucoseReading>& readings, float insulinOnBoard, bool dataIsOld) const {
     auto lastReading = readings.back();
 
     // treating special casse where the value representation is too wide, so we move it one pixel to the

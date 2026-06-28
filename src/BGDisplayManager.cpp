@@ -82,7 +82,8 @@ void BGDisplayManager_::maybeRrefreshScreen(bool force) {
 
     if (bgSourceManager.hasNewData(lastReading == NULL ? 0 : lastReading->epoch)) {
         DEBUG_PRINTLN("We have new data");
-        bgDisplayManager.showData(bgSourceManager.getInstance().getGlucoseData());
+        DEBUG_PRINTF("new iob=%f\n", bgSourceManager.getInstance().getInsulinOnBoard());
+        bgDisplayManager.showData(bgSourceManager.getInstance().getGlucoseData(), bgSourceManager.getInstance().getInsulinOnBoard());
         lastRefreshEpoch = currentEpoch;
     } else {
         // We refresh the display every minue trying to match the exact :00 second
@@ -93,7 +94,7 @@ void BGDisplayManager_::maybeRrefreshScreen(bool force) {
                 bool dataIsOld = displayedReadings.back().getSecondsAgo() >
                                  60 * SettingsManager.settings.bg_data_too_old_threshold_minutes;
                 DisplayManager.clearMatrix();
-                currentFace->showReadings(displayedReadings, dataIsOld);
+                currentFace->showReadings(displayedReadings, displayedIoB, dataIsOld);
                 DisplayManager.update();
             } else {
                 DisplayManager.clearMatrix();
@@ -104,19 +105,22 @@ void BGDisplayManager_::maybeRrefreshScreen(bool force) {
     }
 }
 
-void BGDisplayManager_::showData(std::list<GlucoseReading> glucoseReadings) {
+void BGDisplayManager_::showData(std::list<GlucoseReading> glucoseReadings, float insulinOnBoard) {
     if (glucoseReadings.size() == 0) {
         currentFace->showNoData();
         DisplayManager.update();
         return;
     }
 
+    DEBUG_PRINTF("in showData, iob=%f\n", insulinOnBoard)
+
     DisplayManager.clearMatrix();
-    currentFace->showReadings(glucoseReadings);
+    currentFace->showReadings(glucoseReadings, insulinOnBoard);
 
     DisplayManager.update();
 
     displayedReadings = glucoseReadings;
+    displayedIoB = insulinOnBoard;
 }
 
 // We draw the horizontal blocks equal to the number of minutes since last reading
